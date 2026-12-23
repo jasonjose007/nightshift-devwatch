@@ -1,0 +1,11 @@
+node_modules/
+.nightshift*/
+.omega/
+.tirion/
+.env*
+*auth*.json
+*credentials*
+*.key
+*.pem
+*.log
+.agents/
