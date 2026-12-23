@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { lstatSync, readFileSync, realpathSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 function check(valid, field) {
   if (!valid) throw new Error(`Invalid checkpoint: ${field}`);
@@ -67,13 +68,26 @@ export function summarize(state) {
     '', '## Next actions', '', ...actions.map(action => `- ${action}`)].join('\n');
 }
 
+function readCheckpoint() {
+  const mode = process.argv[2];
+  if (process.argv.length !== 3 || (mode !== 'watch' && mode !== 'smoke')) {
+    throw new Error('Usage: node report-summary.mjs <watch|smoke>');
+  }
+  const root = realpathSync.native(import.meta.dirname);
+  const file = mode === 'watch'
+    ? join(root, '.nightshift/watch/checkpoint.json')
+    : join(root, '.nightshift/smoke/checkpoint.json');
+  const dir = dirname(file);
+  if (!lstatSync(dirname(dir)).isDirectory() || !lstatSync(dir).isDirectory() ||
+      !lstatSync(file).isFile() || realpathSync.native(file) !== file) {
+    throw new Error('Unsafe checkpoint path');
+  }
+  return JSON.parse(readFileSync(file, 'utf8'));
+}
+
 if (import.meta.main) {
   try {
-    const [, , file] = process.argv;
-    if (!file || process.argv.length !== 3 || /^(?:[\\/]{2}|[a-z][\w+.-]+:)/i.test(file)) {
-      throw new Error('Usage: node report-summary.mjs <local-checkpoint.json>');
-    }
-    console.log(summarize(JSON.parse(readFileSync(file, 'utf8'))));
+    console.log(summarize(readCheckpoint()));
   } catch (error) {
     console.error(error instanceof SyntaxError ? 'Invalid checkpoint JSON' : error.message);
     process.exitCode = 1;

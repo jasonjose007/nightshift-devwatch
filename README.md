@@ -9,11 +9,14 @@ npm ci
 npm test
 ```
 
-To view a real report from an existing watch checkpoint, run:
+To view an existing checkpoint, choose one mode:
 
 ```sh
-node report-summary.mjs .nightshift/watch/checkpoint.json
+node report-summary.mjs watch
+node report-summary.mjs smoke
 ```
+
+Only `watch` and `smoke` are accepted, not paths or extra arguments. Each reads its own `.nightshift/watch/checkpoint.json` or `.nightshift/smoke/checkpoint.json` relative to `report-summary.mjs`, regardless of the working directory. Linked checkpoint files and symlinked directories beneath the module are rejected.
 
 The standalone command reads one local file and prints Markdown to stdout without contacting GitHub or Tirion. Elapsed time spans the earliest and latest recorded events, including downtime. Fetched polls count successful fetch events; failures count failed steps even after retries. Each job (issue ID plus update timestamp) counts once, including carried work. A reviewer decision marks completion, not agreement. Prior runs’ `seen` entries are excluded.
 
