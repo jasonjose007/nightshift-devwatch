@@ -1,14 +1,30 @@
 # NightShift DevWatch
 
-Read-only monitoring for `datazip-inc/olake-go`. Use Node 24.16+ and the installed Omega 1.9.0 dependencies. No install or GitHub token required. Live runs need an already authenticated, trusted Tirion CLI with a subscription route (no API key), on PATH or set `TIRION_BIN` to its absolute executable path. Use a clean profile without hooks, injected private instructions or external integrations. Check `tirion --help` and `tirion config dump` locally before going live; don't paste credentials here.
+Read-only monitoring for `datazip-inc/olake-go`. Use Node 24.16+ and the installed Omega 1.9.0 dependencies. No GitHub token required. Live runs need an already authenticated, trusted Tirion CLI with a subscription route (no API key), on PATH or set `TIRION_BIN` to its absolute executable path. Use a clean profile without hooks, injected private instructions or external integrations. Check `tirion --help` and `tirion config dump` locally before going live; don't paste credentials here.
+
+Install locked dependencies and run offline tests:
 
 ```sh
+npm ci
 npm test
+```
+
+To view a real report from an existing watch checkpoint, run:
+
+```sh
+node report-summary.mjs .nightshift/watch/checkpoint.json
+```
+
+The standalone command reads one local file and prints Markdown to stdout without contacting GitHub or Tirion. Elapsed time spans the earliest and latest recorded events, including downtime. Fetched polls count successful fetch events; failures count failed steps even after retries. Each job (issue ID plus update timestamp) counts once, including carried work. A reviewer decision marks completion, not agreement. Prior runs’ `seen` entries are excluded.
+
+Live monitoring (not required to read a report):
+
+```sh
 npm run smoke
 npm start -- --duration-minutes 360
 ```
 
-Only tests are offline. Smoke (`npm start -- --once`) does one real poll in a separate state directory. The default watch is six hours. Run one process per mode. Stop with Ctrl+C; repeat the same command to resume. An interrupted run keeps its original UTC deadline including downtime. Restarting an expired unfinished run closes it; another invocation starts a fresh window. Finished versions stay deduplicated within that mode.
+Smoke (`npm start -- --once`) does one real poll in a separate state directory. The default watch is six hours. Run one process per mode. Stop with Ctrl+C; repeat the same command to resume. An interrupted run keeps its original UTC deadline including downtime. Restarting an expired unfinished run closes it; another invocation starts a fresh window. Finished versions stay deduplicated within that mode.
 
 Every 15 minutes the parent makes one anonymous GET for the 100 most recently updated open entries, excluding PRs after retrieval. This is a bounded watch, not a historical crawl. Each poll processes up to ten queued issue versions, oldest queued first. Key: numeric GitHub ID plus `updated_at`. Only number, ID, timestamp, title and first 1,500 body characters enter screening. Omega Memory's write gate blocks detected secrets and screens personal data; automated detection cannot guarantee all public text is safe. No comments, environment dumps, raw CLI diagnostics or auth data are included in prompts or reports.
 

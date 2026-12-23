@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node watch.mjs",
     "smoke": "node watch.mjs --once",
-    "test": "node --test watch.test.mjs"
+    "test": "node --test watch.test.mjs report-summary.test.mjs"
   },
   "keywords": [],
   "author": "",
